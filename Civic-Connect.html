@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CivicConnect - Report and resolve civic issues</title>
+<style>
+  /* Reset and base styles for consistent box sizing and font across elements */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  body, html {
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: white; /* Changed from gradient to white */
+    color: #222;
+    display: flex;
+    flex-direction: column;
+    scroll-behavior: smooth;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  button {
+    cursor: pointer;
+  }
+
+  /* Header */
+  header {
+    background: #7b2ff7; /* Purple background for header */
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  header .branding {
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-weight: 600;
+    color: white;
+  }
+  header .branding img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+  header .title {
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: white;
+    line-height: 1.1;
+  }
+  header .subtitle {
+    font-weight: 400;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: #dadada;
+  }
+  header .govtag {
+    font-size: 0.7rem;
+    font-weight: 500;
+    opacity: 0.8;
+    margin-top: 0.15rem;
+    color: #ccc;
+  }
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    font-weight: 600;
+  }
+  nav a {
+    position: relative;
+    padding-bottom: 0.3rem;
+    color: #d8caff; /* lighter purple shade */
+    transition: color 0.3s;
+  }
+  nav a:hover {
+    color: #e3daff;
+  }
+  nav a.active {
+    color: white;
+    font-weight: 700;
+  }
+  nav a.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 3px;
+    background-color: white;
+    border-radius: 2px;
+  }
+
+  /* Main container */
+  main {
+    flex-grow: 1;
+    padding: 1.5rem 1.5rem 6.5rem; /* Bottom padding for footer */
+    max-width: 960px;
+    margin: 2rem auto 0;
+    width: 100%;
+    outline: none;
+  }
+  .card {
+    background: #f9edf9;
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+  }
+  .hide {
+    display: none !important;
+  }
+
+  /* Form items */
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    margin-top: 1.1rem;
+  }
+  input[type="text"],
+  input[type="tel"],
+  select,
+  textarea {
+    font-size: 1rem;
+    width: 100%;
+    padding: 0.5em 0.8em;
+    border-radius: 10px;
+    border: 1.5px solid #ccc;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+  }
+  input[type="text"]:focus,
+  input[type="tel"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #7b2ff7;
+    outline: none;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  /* Buttons */
+  button {
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 1.4rem;
+    margin-top: 1.3rem;
+    color: white;
+    background: #7b2ff7;
+    transition: background 0.25s;
+    font-size: 1rem;
+  }
+  button:hover, button:focus {
+    background: #4911a8;
+    outline: none;
+  }
+  button.clear-btn {
+    background: #e4e4e4;
+    color: #444;
+    margin-left: 1rem;
+  }
+  button.clear-btn:hover, button.clear-btn:focus {
+    background: #c9c9c9;
+  }
+  .submit-btn {
+    background: #0a9d58; /* green */
+  }
+  .submit-btn:hover, .submit-btn:focus {
+    background: #088148;
+  }
+  .location-button {
+    background: #7b2ff7;
+    color: white;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    margin-left: 0.5rem;
+    transition: background 0.3s;
+  }
+  .location-button:hover, .location-button:focus {
+    background: #4911a8;
+  }
+
+  /* Profile Header */
+  .profile-header, .report-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .profile-header svg, .report-header svg {
+    width: 32px;
+    height: 32px;
+    fill: #7b2ff7;
+  }
+  .profile-header h2, .report-header h2 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: #4911a8;
+  }
+  .profile-subheader, .report-subheader {
+    color: #666;
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .reports-count {
+    margin-left: auto;
+    font-weight: 700;
+    color: #7b2ff7;
+    font-size: 1.75rem;
+  }
+  .user-name-display {
+    margin-bottom: 1rem;
+    font-weight: 600;
+    color: #222;
+    font-size: 1rem;
+  }
+  .view-toggle-buttons {
+    margin-bottom: 1.2rem;
+    display: flex;
+    gap: 0.7rem;
+  }
+  .view-toggle-btn {
+    flex: none;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    transition: background 0.3s;
+  }
+  .view-toggle-btn[aria-pressed="true"] {
+    background: #7b2ff7;
+    color: white;
+  }
+  .view-toggle-btn[aria-pressed="false"] {
+    background: #e4dbf9;
+    color: #7b2ff7;
+  }
+  .view-toggle-btn:hover,
+  .view-toggle-btn:focus {
+    background: #4911a8;
+    color: white;
+    outline: none;
+  }
+
+  /* Photo evidence */
+  .photo-evidence {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .upload-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: white;
+    border: 2px solid #7b2ff7;
+    color: #7b2ff7;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    user-select: none;
+  }
+  .upload-label:hover, .upload-label:focus {
+    background: #e4dbf9;
+  }
+  .upload-label svg {
+    width: 18px;
+    height: 18px;
+  }
+  #photo-preview {
+    background: white;
+    border-radius: 10px;
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    color: #888;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 0.5rem;
+    line-height: 140px; /* Vertical center if no image */
+    user-select: none;
+  }
+
+  /* About section layout */
+  .about-content {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .about-left {
+    flex: 1 1 320px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .about-right {
+    max-width: 320px;
+    background: #e6deff;
+    border-radius: 12px;
+    padding: 1.5rem 1.8rem;
+    font-size: 0.9rem;
+    color: #1c154e;
+  }
+  .about-right strong {
+    font-weight: 700;
+  }
+  .about-right ul {
+    padding-left: 1rem;
+    margin-top: 0.3rem;
+  }
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-bottom: 1.3rem;
+  }
+  .feature-icon {
+    flex-shrink: 0;
+    width: 28px;
+    font-size: 22px;
+  }
+  .feature-icon svg {
+    width: 28px;
+    height: 28px;
+    stroke: #7b2ff7;
+  }
+  .feature-text strong {
+    display: block;
+    font-weight: 700;
+  }
+  .feature-text {
+    font-size: 0.95rem;
+    color: #444;
+    max-width: 400px;
+  }
+  /* Made By Team Resolve X text */
+  .made-by {
+    margin-top: 1.8rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #7b2ff7;
+    font-style: italic;
+    text-align: center;
+    user-select: none;
+  }
+
+  /* Privacy & Terms content style */
+  section#privacy, section#terms {
+    max-width: 960px;
+    background: #f9edf9;
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+  }
+  section#privacy p, section#terms p, section#privacy ul, section#terms ul {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #222;
+  }
+  section#privacy ul, section#terms ul {
+    margin-left: 1.2rem;
+    margin-bottom: 1.4rem;
+  }
+
+  /* Footer */
+  footer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    color: #222;
+    font-size: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 2rem;
+    box-sizing: border-box;
+    z-index: 1100;
+    border-top: 1px solid #ccc;
+  }
+  footer .left, footer .right {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  footer a {
+    color: #444;
+    font-weight: 600;
+    transition: color 0.3s;
+  }
+  footer a:hover, footer a:focus {
+    color: #000;
+  }
+
+  /* Accessibility helper for screen reader only content */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0);
+    border: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    main {
+      margin: 1rem;
+      padding: 1rem 1rem 6rem;
+    }
+    header {
+      padding: 1rem 1rem 1rem 1rem;
+      font-size: 0.85rem;
+    }
+    nav {
+      gap: 1rem;
+      font-size: 0.9rem;
+      order: 2;
+      width: 100%;
+      justify-content: center;
+      margin-top: 0.3rem;
+    }
+    .about-content {
+      flex-direction: column;
+    }
+    .about-right {
+      max-width: 100%;
+    }
+    .profile-header svg, .report-header svg {
+      width: 24px; height: 24px;
+    }
+    .profile-header h2, .report-header h2 {
+      font-size: 1.4rem;
+    }
+    input[type="text"],
+    input[type="tel"],
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+    button {
+      font-size: 1rem;
+    }
+    footer {
+      justify-content: center;
+      font-size: 0.8rem;
+      padding: 0.6rem 1rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    footer .left, footer .right {
+      justify-content: center;
+    }
+  }
+
+  /* Admin Section Styles with new purple header background */
+  #admin {
+    padding: 1rem;
+    background: #faf0ff; /* changed from white to lighter pink for visible contrast on gradient */
+    border-radius: 14px;
+    color: #1c154e;
+  }
+  #admin .admin-header {
+    font-weight: 600;
+    color: #250048;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #admin .admin-header svg {
+    width: 18px;
+    height: 18px;
+    fill: #7b2ff7;
+  }
+
+  #admin .stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  #admin .stat-box {
+    background: #f4eaff;
+    border-radius: 12px;
+    padding: 1rem;
+    flex: 1 1 45%;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #4911a8;
+    box-shadow: 0 6px 12px rgb(136 52 239 / 0.25);
+  }
+  #admin .stat-box strong {
+    display: block;
+    font-weight: 900;
+    font-size: 1.3rem;
+  }
+  #admin #avg-response-time {
+    font-size: 1.4rem;
+  }
+  #admin #avg-response-time strong {
+    font-weight: 900;
+  }
+  #admin label[for="filter-category"] {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    display: block;
+    color: #250048;
+  }
+  #admin select#filter-category {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+    border: 1.5px solid #ccc;
+    width: 100%;
+    max-width: 320px;
+  }
+  #admin .reports-list,
+  #admin .pending-reports,
+  #admin .manage-reports {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    font-size: 1rem;
+    color: #251245;
+    box-shadow: 0 6px 16px rgb(136 52 239 / 0.2);
+    margin-bottom: 1.5rem;
+  }
+  #admin .reports-list ul {
+    list-style: none;
+    padding-left: 0;
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 0;
+  }
+  #admin .reports-list li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #ddd;
+  }
+  #admin .reports-list li:last-child {
+    border: none;
+  }
+  #admin .report-status {
+    font-weight: 700;
+    color: #7b2ff7;
+    text-transform: capitalize;
+  }
+  #admin .logout-btn {
+    margin-top: 0;
+    background: transparent;
+    border: none;
+    color: #d90000;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 1rem;
+    float: right;
+  }
+  #admin .logout-btn:hover {
+    color: #a30000;
+    outline: none;
+  }
+
+  /* Admin report cards in pending and manage lists */
+  #admin .report-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 4px 10px rgb(136 52 239 / 0.15);
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    color: #251245;
+    line-height: 1.3;
+  }
+  #admin .report-card strong {
+    font-weight: 700;
+  }
+  #admin .report-info {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+  }
+  #admin .report-info svg {
+    width: 15px;
+    height: 15px;
+    stroke: #7b2ff7;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    margin-right: 0.1rem;
+    flex-shrink: 0;
+  }
+  #admin .status-label {
+    background: #f9e1a9;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+    border-radius: 10px;
+    color: #c38f00;
+    float: right;
+  }
+  #admin select.report-status-select {
+    border-radius: 8px;
+    font-weight: 600;
+    border: 1.5px solid #7b2ff7;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.95rem;
+    color: #4911a8;
+    cursor: pointer;
+  }
+
+  /* Password Modal Styles */
+  #password-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1200;
+  }
+  #password-modal.hide {
+    display: none;
+  }
+  #password-modal .modal-content {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    width: 320px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+  #password-modal label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    font-size: 1.1rem;
+  }
+  #password-modal input[type="password"] {
+    width: 100%;
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    border: 1.5px solid #ccc;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  #password-modal button {
+    background: #7b2ff7;
+    color: white;
+    border-radius: 10px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    margin: 0 0.3rem;
+  }
+  #password-modal button:hover, 
+  #password-modal button:focus {
+    background: #4911a8;
+    outline: none;
+  }
+  #password-modal .cancel-btn {
+    background: #e4e4e4;
+    color: #333;
+  }
+  #password-modal .cancel-btn:hover, 
+  #password-modal .cancel-btn:focus {
+    background: #c9c9c9;
+  }
+
+  /* Suggestions container under issue type */
+  .suggestions-container {
+    margin-top: 0.3rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #444;
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .suggestion-item {
+    background: #7b2ff7;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .suggestion-item:hover,
+  .suggestion-item:focus {
+    background: #4911a8;
+    outline: none;
+  }
+
+  /* Accessibility: Focus styles */
+  button:focus,
+  input:focus,
+  select:focus,
+  textarea:focus,
+  a:focus {
+    outline: 3px solid #7b2ff7;
+    outline-offset: 2px;
+  }
+
+  /* Admin View Top bar with purple background */
+  #admin-topbar {
+    background: #7b2ff7;
+    color: white;
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    border-radius: 14px 14px 0 0;
+    margin-bottom: 1rem;
+  }
+  #admin-topbar .user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #admin-topbar svg {
+    width: 18px;
+    height: 18px;
+    fill: white;
+    stroke: white;
+    stroke-width: 1.2;
+  }
+  #admin-topbar button.logout-btn {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    color: #ff6666;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 1rem;
+  }
+  #admin-topbar button.logout-btn:hover,
+  #admin-topbar button.logout-btn:focus {
+    color: #ff2222;
+    outline: none;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="branding" role="banner" aria-label="Site brand and title">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Jharkhand_Rajakiya_Chihna.svg" alt="Government of Jharkhand Logo" />
+    <div>
+      <div class="title">CivicConnect</div>
+      <div class="subtitle" id="header-subtitle">
+        Report and resolve civic issues<br>
+        <span class="govtag">by Government of Jharkhand</span>
+      </div>
+    </div>
+  </div>
+  <nav aria-label="Primary navigation">
+    <a href="#" data-section="profile" class="active" id="nav-profile">Profile</a>
+    <a href="#" data-section="report" id="nav-report">Report</a>
+    <a href="#" data-section="admin" id="nav-admin">Admin</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Profile Section -->
+  <section id="profile" class="card" tabindex="-1" aria-label="Profile management">
+    <div class="profile-header">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" 
+        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5z"/>
+        <path d="M16 14a7 7 0 0 0-8 0"/>
+      </svg>
+      <h2>Profile</h2>
+      <div class="reports-count" aria-live="polite" aria-atomic="true" title="Your reports count">0</div>
+    </div>
+    <div class="profile-subheader">Manage your profile and view your reports</div>
+
+    <form id="profile-form" aria-label="User profile management form" novalidate>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" autocomplete="name" required aria-required="true" />
+
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" name="phone" autocomplete="tel" pattern="[0-9]{10}" inputmode="numeric" placeholder="10-digit number" />
+
+      <label for="home-location">Home Location</label>
+      <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.6rem;">
+        <input type="text" id="home-location" name="home-location" readonly aria-readonly="true" placeholder="Lat: ---, Lng: ---" style="flex: 1 1 190px;" />
+        <button type="button" id="use-current-location" aria-label="Use your current location">Use Current</button>
+      </div>
+
+      <div style="margin-top: 0.6rem;">
+        <button type="submit" id="save-profile-btn">Save Profile</button>
+        <button type="button" class="clear-btn" id="clear-profile">Clear</button>
+      </div>
+    </form>
+
+    <div style="margin-top:2rem;">
+      <h3>Your Submitted Reports</h3>
+      <div id="user-reports-list" style="font-size:0.95rem; color:#444; min-height: 4rem;">
+        You have not submitted any reports yet.
+      </div>
+    </div>
+
+    <!-- Added Made by Team Resolve X here -->
+    <div class="made-by" aria-label="author credit">Made by Team Resolve X</div>
+  </section>
+
+  <!-- Report Section -->
+  <section id="report" class="card hide" tabindex="-1" aria-label="Report a civic issue form">
+    <div class="report-header" style="margin-bottom: 0.2rem;">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>
+      <h2>Report a Civic Issue</h2>
+    </div>
+    <div class="user-name-display" aria-live="polite" style="text-align:right; font-weight:600;"></div>
+
+    <form id="report-form" novalidate>
+      <label for="issue-type">Issue Type</label>
+      <select id="issue-type" name="issue-type" required aria-required="true" aria-describedby="issue-type-desc">
+        <option value="" disabled selected>Select Issue Type</option>
+        <option value="pothole" title="🕳️ Pothole - Road surface hole causing hazards">🕳️ Pothole</option>
+        <option value="streetlight" title="💡 Streetlight Issue - Malfunctioning streetlight affecting visibility">💡 Streetlight Issue</option>
+        <option value="trash" title="🗑️ Trash Overflow - Overflowing trash bins causing hygiene problems">🗑️ Trash Overflow</option>
+        <option value="water" title="💧 Water Leak - Leakage causing wastage and flooding">💧 Water Leak</option>
+        <option value="trafficlight" title="🚦 Traffic Light Issues">🚦 Traffic Light Issues</option>
+        <option value="other" title="Other issues">🔧 Other</option>
+      </select>
+      <small id="issue-type-desc" class="sr-only">Select the type of civic issue you want to report. Hover over options for short description.</small>
+
+      <div class="suggestions-container" aria-live="polite" aria-atomic="true" id="suggestions-container" role="list" tabindex="0" aria-label="Quick sentences for selected issue type">
+        <!-- Dynamic suggestion buttons appear here -->
+      </div>
+
+      <label for="location">Location</label>
+      <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <input type="text" id="location" name="location" placeholder="Enter location" autocomplete="off" required aria-required="true" />
+        <button type="button" class="location-button" id="locate-issue" aria-label="Use current location for issue location" title="Use your current GPS location">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="9" r="8"></circle>
+            <circle cx="9" cy="9" r="3"></circle>
+            <line x1="9" y1="1" x2="9" y2="4"></line>
+            <line x1="9" y1="14" x2="9" y2="17"></line>
+            <line x1="1" y1="9" x2="4" y2="9"></line>
+            <line x1="14" y1="9" x2="17" y2="9"></line>
+          </svg>
+        </button>
+      </div>
+
+      <label for="description">Description</label>
+      <textarea id="description" name="description" placeholder="Describe the issue (or select a suggested description below)"></textarea>
+
+      <div>
+        <label>Photo Evidence</label>
+        <div class="photo-evidence">
+          <label for="photo-upload" class="upload-label" tabindex="0" role="button" aria-label="Upload photo">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+              <path d="M23 19v-8a4 4 0 0 0-4-4h-5l-1-2H5a4 4 0 0 0-4 4v12"></path>
+              <circle cx="12" cy="16" r="3"></circle>
+            </svg>
+            Upload photo
+            <input type="file" id="photo-upload" name="photo-upload" accept="image/*" style="display:none" aria-label="Select photo to upload" />
+          </label>
+          <img id="photo-preview" alt="No photo selected" aria-live="polite" />
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-report-btn">Submit Report</button>
+    </form>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="card hide" tabindex="-1" aria-label="About CivicConnect">
+    <h2>About CivicConnect</h2>
+    <p>Local governments often face challenges in promptly identifying, prioritizing, and resolving everyday civic issues like potholes, malfunctioning streetlights, or overflowing trash bins. CivicConnect is a mobile-first reporting platform designed to bridge this gap by empowering community members to submit reports that municipalities can systematically address.</p>
+
+    <h3>How it works</h3>
+    <div class="about-content">
+      <div class="about-left">
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true" style="font-size:20px;">📷</div>
+          <div class="feature-text">
+            <strong>Rich Reports</strong>
+            <span>Photo, automatic location tagging, and short text/voice explanations provide full context for each submission.</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true" style="font-size:20px;">⚙️</div>
+          <div class="feature-text">
+            <strong>Automated Routing</strong>
+            <span>Reports are routed to the appropriate department (sanitation, public works, etc.) based on issue type and location.</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-left">
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true" style="font-size:20px;">🗺️</div>
+          <div class="feature-text">
+            <strong>Centralized Dashboard</strong>
+            <span>Municipal staff view incoming reports on a live map, filter by category/location, and assign tasks to departments.</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true" style="font-size:20px;">📊</div>
+          <div class="feature-text">
+            <strong>Analytics &amp; Reporting</strong>
+            <span>Track reporting trends, departmental response times, and system effectiveness to improve accountability.</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-right" role="complementary" aria-label="Expected solution and features">
+        <strong>Expected solution</strong>
+        <p>
+          A mobile platform for cross-device reporting, a web-based administrative portal, an automated routing engine, and a scalable backend to handle multimedia and concurrent users.
+        </p>
+
+        <strong>Citizen features:</strong>
+        <ul>
+          <li>Quick report creation with photo & location</li>
+          <li>Track progress: confirmation → acknowledgment → resolution</li>
+          <li>Notifications at each stage</li>
+        </ul>
+
+        <strong>Admin features:</strong>
+        <ul>
+          <li>Filter, assign, and update reports</li>
+          <li>Automated routing to departments</li>
+          <li>Analytics dashboard</li>
+        </ul>
+        <small>Organization: Government of Jharkhand</small>
+      </div>
+    </div>
+
+    <!-- Added Made by Team Resolve X here -->
+    <div class="made-by" aria-label="author credit">Made by Team Resolve X</div>
+  </section>
+
+  <!-- Privacy Section -->
+  <section id="privacy" class="card hide" tabindex="-1" aria-label="Privacy Policy of CivicConnect">
+    <h2>Privacy Policy</h2>
+    <p>CivicConnect is operated by the Government of Jharkhand to enable citizens to report civic issues. We respect your privacy and provide this policy to explain how your information is collected, used, and protected.</p>
+
+    <h3>Information collected</h3>
+    <ul>
+      <li>Report details: issue type, text description, optional photo, and submitted location (GPS or address).</li>
+      <li>Profile information you provide: name, phone number, home location.</li>
+      <li>Technical data: device information and timestamps to support troubleshooting and analytics.</li>
+    </ul>
+
+    <h3>How we use information</h3>
+    <ul>
+      <li>To route reports to the appropriate municipal department and to provide status updates.</li>
+      <li>To send optional notifications about your reports.</li>
+      <li>To generate anonymized analytics to measure performance and service levels.</li>
+    </ul>
+
+    <h3>Storage &amp; security</h3>
+    <p>Your report media and data are stored securely. If this app is running in a demo/local mode, data may be stored in your browser (localStorage) only. A production deployment will store data on secure government-managed servers with access controls and encryption in transit.</p>
+
+    <h3>Your choices</h3>
+    <ul>
+      <li>You can choose not to include a photo or phone number when submitting a report.</li>
+      <li>To remove your profile information from this device, go to Profile → Clear.</li>
+    </ul>
+
+    <h3>Contact</h3>
+    <p>For privacy-related requests, please contact: Government of Jharkhand — CivicConnect program (contact@gov.jharkhand.example).</p>
+
+    <p><small>Last updated: 2025</small></p>
+  </section>
+
+  <!-- Terms Section -->
+  <section id="terms" class="card hide" tabindex="-1" aria-label="Terms of Use of CivicConnect">
+    <h2>Terms of Use</h2>
+    <p>These terms govern your use of CivicConnect, a reporting platform provided by the Government of Jharkhand. By using the service you agree to these terms.</p>
+
+    <h3>Allowed use</h3>
+    <ul>
+      <li>Submit accurate reports about public infrastructure issues in your community.</li>
+      <li>Provide photos and location information to help municipal staff assess and act on reports.</li>
+    </ul>
+
+    <h3>Prohibited use</h3>
+    <ul>
+      <li>Do not submit false reports, abusive content, or personal data about third parties without consent.</li>
+      <li>Do not attempt to access administrative features unless authorized.</li>
+    </ul>
+
+    <h3>Report handling</h3>
+    <p>Reports are routed to municipal departments and processed according to internal service levels. Submission does not guarantee immediate action; response times may vary by department and priority.</p>
+
+    <h3>Intellectual property</h3>
+    <p>The platform and its contents are provided by the Government of Jharkhand. Users retain ownership of photos they upload, but grant the government a license to use and process the materials for purposes of resolving reports.</p>
+
+    <h3>Liability</h3>
+    <p>The government is not liable for third-party actions or damages arising from use of the platform. The service is provided as-is; the government will make reasonable efforts to ensure accuracy and availability.</p>
+
+    <h3>Contact</h3>
+    <p>Questions about these terms: Government of Jharkhand — CivicConnect program (legal@gov.jharkhand.example).</p>
+
+    <p><small>Last updated: 2025</small></p>
+  </section>
+
+  <!-- Admin Section -->
+  <section id="admin" class="card hide" tabindex="-1" aria-label="Admin panel with reports management">
+    <div id="admin-topbar" role="region" aria-label="Admin top bar with user info and logout">
+      <div class="user-info">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5z"/><path d="M16 14a7 7 0 0 0-8 0"/></svg>
+        <span id="admin-user-name">Aryan Singh</span>
+      </div>
+      <button class="logout-btn" id="admin-logout-btn" aria-label="Logout from admin panel">⟲ Logout</button>
+    </div>
+
+    <h2 style="color:#250048; margin-top:0;">Admin Dashboard</h2>
+    <div class="stats" aria-live="polite" aria-atomic="true">
+      <div class="stat-box" id="total-reports" aria-label="Total reports">Total Reports: 0</div>
+      <div class="stat-box" id="avg-response-time" aria-label="Average response time">Avg Response Time: -</div>
+    </div>
+
+    <label for="filter-category">Filter by Category</label>
+    <select id="filter-category" aria-label="Filter reports by category" aria-live="polite" aria-atomic="true">
+      <option value="all">All</option>
+      <option value="pothole">🕳️ Pothole</option>
+      <option value="streetlight">💡 Streetlight Issue</option>
+      <option value="trash">🗑️ Trash Overflow</option>
+      <option value="water">💧 Water Leak</option>
+      <option value="trafficlight">🚦 Traffic Light Issues</option>
+      <option value="other">🔧 Other</option>
+    </select>
+
+    <div class="pending-reports" aria-label="Pending Reports">
+      <h3>Pending Reports</h3>
+      <div id="pending-reports-list" tabindex="0" aria-live="polite" aria-atomic="true">
+        No pending reports.
+      </div>
+    </div>
+
+    <div class="manage-reports" aria-label="Manage Reports">
+      <h3>Manage Reports</h3>
+      <div id="manage-reports-list" tabindex="0" aria-live="polite" aria-atomic="true">
+        No reports available.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer role="contentinfo">
+  <div class="left">© 2025 CivicConnect — Government of Jharkhand</div>
+  <div class="right" aria-label="Footer navigation">
+    <a href="#" data-section="privacy" id="footer-privacy">Privacy</a>
+    <a href="#" data-section="terms" id="footer-terms">Terms</a>
+    <a href="#" data-section="about" id="footer-about">About</a>
+  </div>
+</footer>
+
+<!-- Password Modal -->
+<div id="password-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="password-modal-title" aria-hidden="true">
+  <div class="modal-content">
+    <h3 id="password-modal-title">Admin Access</h3>
+    <label for="admin-password">Enter Admin Password</label>
+    <input type="password" id="admin-password" aria-describedby="password-error" autocomplete="current-password" />
+    <div style="color:red; font-size: 0.9rem; height: 1.2em; margin-bottom: 1rem;" id="password-error" aria-live="assertive"></div>
+    <button id="admin-password-submit">Login</button>
+    <button class="cancel-btn" id="admin-password-cancel">Cancel</button>
+  </div>
+</div>
+
+<script>
+  // Selectors
+  const navLinks = document.querySelectorAll('nav a');
+  const footerLinks = document.querySelectorAll('footer a[data-section]');
+  const sections = document.querySelectorAll('main > section');
+  const profileForm = document.getElementById('profile-form');
+  const nameInput = profileForm.name;
+  const phoneInput = profileForm.phone;
+  const homeLocationInput = profileForm['home-location'];
+
+  const reportsCountEl = document.querySelector('.reports-count');
+  const userNameDisplay = document.querySelector('.user-name-display');
+  const reportForm = document.getElementById('report-form');
+  const photoUploadInput = document.getElementById('photo-upload');
+  const photoPreview = document.getElementById('photo-preview');
+
+  const userReportsList = document.getElementById('user-reports-list');
+
+  const adminSection = document.getElementById('admin');
+  const totalReportsEl = document.getElementById('total-reports');
+  const avgResponseTimeEl = document.getElementById('avg-response-time');
+  const filterCategorySelect = document.getElementById('filter-category');
+  const adminLogoutBtn = document.getElementById('admin-logout-btn');
+  const adminUserNameDisplay = document.getElementById('admin-user-name');
+
+  const pendingReportsList = document.getElementById('pending-reports-list');
+  const manageReportsList = document.getElementById('manage-reports-list');
+
+  const passwordModal = document.getElementById('password-modal');
+  const adminPasswordInput = document.getElementById('admin-password');
+  const passwordErrorEl = document.getElementById('password-error');
+  const adminPasswordSubmitBtn = document.getElementById('admin-password-submit');
+  const adminPasswordCancelBtn = document.getElementById('admin-password-cancel');
+
+  const suggestionsContainer = document.getElementById('suggestions-container');
+
+  // Reports state
+  let reports = [];
+  let submittedPhotoDataUrl = '';
+  let adminLoggedIn = false;
+  const ADMIN_PASSWORD = '123456';
+
+  // Statuses with specified workflow stages
+  const statuses = ['Submitted', 'Acknowledged', 'In-progress', 'Resolved'];
+
+  // Navigation: Show a section and update nav link active state
+  function showSection(id) {
+    sections.forEach(sec => {
+      if (sec.id === id) {
+        sec.classList.remove('hide');
+        sec.setAttribute('tabindex', '-1');
+        setTimeout(() => sec.focus(), 100);
+      } else {
+        sec.classList.add('hide');
+        sec.removeAttribute('tabindex');
+      }
+    });
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.dataset.section === id);
+    });
+    footerLinks.forEach(link => link.classList.remove('active'));
+  }
+  // Footer links show corresponding section and clear nav active
+  function showFooterSection(id) {
+    sections.forEach(sec => {
+      if (sec.id === id) {
+        sec.classList.remove('hide');
+        sec.setAttribute('tabindex', '-1');
+        setTimeout(() => sec.focus(), 100);
+      } else {
+        sec.classList.add('hide');
+        sec.removeAttribute('tabindex');
+      }
+    });
+    navLinks.forEach(link => link.classList.remove('active'));
+    footerLinks.forEach(link => {
+      link.classList.toggle('active', link.dataset.section === id);
+    });
+  }
+  navLinks.forEach(link => {
+    link.addEventListener('click', evt => {
+      evt.preventDefault();
+      const targetSection = link.dataset.section;
+      if(targetSection==='about') {
+        showSection('about');
+      } else if(targetSection === 'profile') {
+        showSection('profile');
+        updateProfileDisplay();
+      } else if(targetSection === 'report') {
+        showSection('report');
+        updateProfileDisplay();
+      } else if(targetSection === 'admin') {
+        if(adminLoggedIn) {
+          showSection('admin');
+          updateAdminDisplay();
+        } else {
+          openPasswordModal();
+        }
+      }
+    });
+  });
+  footerLinks.forEach(link => {
+    link.addEventListener('click', evt => {
+      evt.preventDefault();
+      const targetSection = link.dataset.section;
+      if(targetSection==='privacy') {
+        showFooterSection('privacy');
+      } else if(targetSection==='terms') {
+        showFooterSection('terms');
+      } else if(targetSection==='about') {
+        showFooterSection('about');
+      }
+    });
+  });
+
+  // Initialize app
+  function initialize() {
+    updateProfileDisplay();
+    showSection('profile');
+  }
+
+  // Helper: load profile
+  function loadProfileFromStorage() {
+    const stored = localStorage.getItem('civicconnect-profile');
+    if (!stored) return null;
+    try {
+      return JSON.parse(stored);
+    } catch {
+      return null;
+    }
+  }
+  // Helper: save profile
+  function saveProfileData() {
+    const name = nameInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const homeLocation = homeLocationInput.value.trim();
+    if(!name) {
+      alert('Please enter your name.');
+      nameInput.focus();
+      return false;
+    }
+    if(phone && !/^\d{10}$/.test(phone)) {
+      alert('Phone number must be 10 digits.');
+      phoneInput.focus();
+      return false;
+    }
+    localStorage.setItem('civicconnect-profile', JSON.stringify({name, phone, homeLocation}));
+    alert('Profile saved!');
+    updateProfileDisplay();
+    return true;
+  }
+  // Clear profile and reports
+  function clearProfileData() {
+    if(confirm('Are you sure you want to clear your profile data?')) {
+      localStorage.removeItem('civicconnect-profile');
+      nameInput.value = '';
+      phoneInput.value = '';
+      homeLocationInput.value = '';
+
+      reports = [];
+      localStorage.removeItem('civicconnect-reports');
+      updateProfileDisplay();
+      alert('Profile data cleared.');
+      showSection('profile');
+    }
+  }
+  // Update the profile display including reports
+  function updateProfileDisplay() {
+    const profile = loadProfileFromStorage() || {};
+    nameInput.value = profile.name || '';
+    phoneInput.value = profile.phone || '';
+    homeLocationInput.value = profile.homeLocation || '';
+
+    reports = JSON.parse(localStorage.getItem('civicconnect-reports') || '[]');
+
+    const userReports = profile.name ? reports.filter(r => r.reporterName === profile.name) : [];
+    updateReportsCount(userReports.length);
+
+    userNameDisplay.textContent = profile.name ? `👤 ${profile.name}` : '👤 Please save your profile to report issues';
+
+    if(userReports.length === 0) {
+      userReportsList.textContent = 'You have not submitted any reports yet.';
+    } else {
+      let html = '<ul style="list-style: disc inside; padding-left:0; margin-top:0;">';
+      userReports.forEach(report => {
+        const date = new Date(report.timestamp);
+        const when = date.toLocaleString();
+        const status = report.status || 'Pending';
+        const emojiLabel = issueEmojis[report.issueType] || '';
+        html += `<li style="margin-bottom:0.4rem;"><strong>${emojiLabel} ${capitalize(report.issueType)}</strong> at ${escapeHtml(report.location)}<br><small>Status: ${escapeHtml(status)} | ${when}</small></li>`;
+      });
+      html += '</ul>';
+      userReportsList.innerHTML = html;
+    }
+  }
+  // Update count in header
+  function updateReportsCount(count) {
+    reportsCountEl.textContent = count;
+  }
+  // Admin display update
+  function updateAdminDisplay() {
+    reports = JSON.parse(localStorage.getItem('civicconnect-reports') || '[]');
+    totalReportsEl.textContent = `Total Reports: ${reports.length}`;
+    avgResponseTimeEl.innerHTML = '<strong>Approx. 48 hours</strong>';
+    adminUserNameDisplay.textContent = loadProfileFromStorage()?.name || 'Admin';
+
+    // Show filtered pending and manage reports
+    renderPendingReports();
+    renderManageReports();
+  }
+
+  // Escape HTML
+  function escapeHtml(text) {
+    if(!text) return '';
+    return text.replace(/[&<>"']/g, m => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[m]);
+  }
+  // Capitalize and special case trafficlight
+  function capitalize(str) {
+    if(!str) return '';
+    if(str === 'trafficlight') return 'Traffic Light Issue';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+  // Parse Lat/Lng from location string
+  function getLatLng(locationStr) {
+    const regex = /Lat:\s*([-\d.]+),?\s*Lng:\s*([-\d.]+)/i;
+    const match = regex.exec(locationStr);
+    if(match) {
+      return { lat: match[1], lng: match[2] };
+    }
+    return { lat: 'N/A', lng: 'N/A' };
+  }
+
+  // Profile events
+  profileForm.addEventListener('submit', e => {
+    e.preventDefault();
+    saveProfileData();
+  });
+  document.getElementById('clear-profile').addEventListener('click', e => {
+    e.preventDefault();
+    clearProfileData();
+  });
+  // Use current geolocation for home location
+  document.getElementById('use-current-location').addEventListener('click', e => {
+    e.preventDefault();
+    if(!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const coords = pos.coords;
+      homeLocationInput.value = `Lat: ${coords.latitude.toFixed(4)}, Lng: ${coords.longitude.toFixed(4)}`;
+    }, () => {
+      alert('Unable to retrieve your location.');
+    });
+  });
+
+  // Issue emojis mapping
+  const issueEmojis = {
+    pothole: "🕳️",
+    streetlight: "💡",
+    trash: "🗑️",
+    water: "💧",
+    trafficlight: "🚦",
+    other: "🔧"
+  };
+  // Populate issue emojis in report select (fallback or init)
+  function populateIssueEmojis() {
+    const issueTypeSelect = reportForm['issue-type'];
+    for(const option of issueTypeSelect.options) {
+      const val = option.value;
+      if(issueEmojis[val]) {
+        if(!option.text.startsWith(issueEmojis[val])) {
+          option.text = `${issueEmojis[val]} ${capitalize(val === 'trafficlight' ? 'Traffic Light Issue' : val)}`;
+        }
+      }
+    }
+  }
+  populateIssueEmojis();
+
+  // Use current location for report location field
+  document.getElementById('locate-issue').addEventListener('click', e => {
+    e.preventDefault();
+    if(!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const coords = pos.coords;
+      reportForm.location.value = `Lat: ${coords.latitude.toFixed(4)}, Lng: ${coords.longitude.toFixed(4)}`;
+      reportForm.location.focus();
+    }, () => {
+      alert('Unable to retrieve your location.');
+    });
+  });
+
+  // Photo preview handling
+  photoUploadInput.addEventListener('change', () => {
+    const file = photoUploadInput.files[0];
+    if(!file) {
+      photoPreview.src = '';
+      photoPreview.alt = 'No photo selected';
+      submittedPhotoDataUrl = '';
+      return;
+    }
+    if(!file.type.startsWith('image/')) {
+      alert('Please select an image file.');
+      photoUploadInput.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      photoPreview.src = e.target.result;
+      photoPreview.alt = 'Selected photo preview';
+      submittedPhotoDataUrl = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Suggestions for quick report descriptions
+  const quickSentences = {
+    pothole: [
+      "Small pothole, avoid this lane",
+      "Large pothole causing vehicle damage",
+      "Pothole filled partially, needs rework"
+    ],
+    streetlight: [
+      "Lights on opposite sides are mismatched and may cause accidents",
+      "Streetlight is not working at all",
+      "Streetlight flickering at night"
+    ],
+    trash: [
+      "Overflowing bin near bus stop",
+      "Garbage dumped on sidewalk",
+      "Smelly waste attracting animals"
+    ],
+    water: [
+      "Water leak on road causing slippery surface",
+      "Broken pipeline leaking continuously",
+      "Stagnant water pooling after rain"
+    ],
+    trafficlight: [
+      "Lights on opposite sides are mismatched and may cause accidents",
+      "Traffic light is not working at all",
+      "Traffic light timing seems irregular and confusing"
+    ],
+    other: [
+      "Broken bench or street furniture",
+      "Illegal parking obstructing sidewalk",
+      "Other public infrastructure issue"
+    ]
+  };
+  // Update suggestions on issue change
+  reportForm['issue-type'].addEventListener('change', (e) => {
+    updateSuggestions(e.target.value);
+  });
+  // Render suggestions
+  function updateSuggestions(issueType) {
+    suggestionsContainer.innerHTML = '';
+    if(!issueType || !quickSentences[issueType]) {
+      return;
+    }
+    quickSentences[issueType].forEach(sentence => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'suggestion-item';
+      btn.textContent = sentence;
+      btn.title = "Click to add this sentence to description";
+      btn.addEventListener('click', () => {
+        appendToDescription(sentence);
+      });
+      suggestionsContainer.appendChild(btn);
+    });
+  }
+  // Add sentence to description textarea
+  function appendToDescription(text) {
+    const curr = reportForm.description.value.trim();
+    if(curr) {
+      if(!curr.includes(text)) {
+        reportForm.description.value = curr + "\n" + text;
+      }
+    } else {
+      reportForm.description.value = text;
+    }
+    reportForm.description.focus();
+  }
+
+  // Submit report
+  reportForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const profileData = localStorage.getItem('civicconnect-profile');
+    if(!profileData) {
+      alert('Please save your profile information before submitting a report.');
+      showSection('profile');
+      return;
+    }
+    const profile = JSON.parse(profileData);
+    const {name} = profile;
+    if(!name) {
+      alert('Please provide your name in profile before reporting.');
+      showSection('profile');
+      return;
+    }
+
+    const issueType = reportForm['issue-type'].value.trim();
+    const location = reportForm.location.value.trim();
+    const description = reportForm.description.value.trim();
+
+    if(!issueType) {
+      alert('Please select an issue type.');
+      reportForm['issue-type'].focus();
+      return;
+    }
+    if(!location) {
+      alert('Please enter a location.');
+      reportForm.location.focus();
+      return;
+    }
+    if(!description) {
+      alert('Please provide a description of the issue.');
+      reportForm.description.focus();
+      return;
+    }
+
+    const report = {
+      id: Date.now().toString(),
+      reporterName: name,
+      issueType,
+      location,
+      description,
+      photoDataUrl: submittedPhotoDataUrl,
+      timestamp: Date.now(),
+      status: 'Submitted',
+    };
+
+    reports = JSON.parse(localStorage.getItem('civicconnect-reports') || '[]');
+    reports.push(report);
+    localStorage.setItem('civicconnect-reports', JSON.stringify(reports));
+    alert('Report submitted successfully!');
+
+    reportForm.reset();
+    photoPreview.src = '';
+    photoPreview.alt = 'No photo selected';
+    submittedPhotoDataUrl = '';
+
+    updateProfileDisplay();
+    showSection('profile');
+  });
+
+  // Admin Section Logic
+
+  // Open Password Modal
+  function openPasswordModal() {
+    passwordModal.classList.remove('hide');
+    passwordModal.setAttribute('aria-hidden', 'false');
+    adminPasswordInput.value = '';
+    passwordErrorEl.textContent = '';
+    adminPasswordInput.focus();
+  }
+  // Close Password Modal
+  function closePasswordModal() {
+    passwordModal.classList.add('hide');
+    passwordModal.setAttribute('aria-hidden', 'true');
+  }
+
+  adminPasswordSubmitBtn.addEventListener('click', () => {
+    const entered = adminPasswordInput.value.trim();
+    if(entered === ADMIN_PASSWORD) {
+      adminLoggedIn = true;
+      closePasswordModal();
+      showSection('admin');
+      updateAdminDisplay();
+    } else {
+      passwordErrorEl.textContent = 'Incorrect password. Please try again.';
+      adminPasswordInput.focus();
+    }
+  });
+  adminPasswordCancelBtn.addEventListener('click', () => {
+    closePasswordModal();
+  });
+  adminPasswordInput.addEventListener('keydown', e => {
+    if(e.key === 'Enter') {
+      e.preventDefault();
+      adminPasswordSubmitBtn.click();
+    }
+  });
+
+  // Logout Admin
+  adminLogoutBtn.addEventListener('click', () => {
+    if(confirm('Are you sure you want to logout from admin panel?')) {
+      adminLoggedIn = false;
+      showSection('profile');
+    }
+  });
+
+  // Filter category change triggers render
+  filterCategorySelect.addEventListener('change', () => {
+    renderPendingReports();
+    renderManageReports();
+  });
+
+  // --- Render Pending Reports with statuses 'Submitted' or 'Acknowledged'
+  function renderPendingReports() {
+    reports = JSON.parse(localStorage.getItem('civicconnect-reports') || '[]');
+    const filterVal = filterCategorySelect.value;
+    // Filter reports with status 'Submitted' or 'Acknowledged' only and category filter
+    let filtered = reports.filter(r =>
+      (r.status === 'Submitted' || r.status === 'Acknowledged') &&
+      (filterVal === 'all' || r.issueType === filterVal)
+    );
+    if(filtered.length === 0) {
+      pendingReportsList.textContent = 'No pending reports.';
+      return;
+    }
+    pendingReportsList.innerHTML = '';
+    filtered.forEach(report => {
+      const date = new Date(report.timestamp);
+      const when = date.toLocaleString();
+      const emojiLabel = issueEmojis[report.issueType] || '';
+      const card = document.createElement('div');
+      card.className = 'report-card';
+
+      // Title line with emoji and issue type
+      const strongTitle = document.createElement('strong');
+      strongTitle.textContent = `${emojiLabel} ${capitalize(report.issueType)}`;
+      card.appendChild(strongTitle);
+
+      // Location line with icon
+      const locInfo = document.createElement('div');
+      locInfo.className = 'report-info';
+      locInfo.innerHTML = `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#7b2ff7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px;">
+        <path d="M21 10c0 6-9 13-9 13s-9-7-9-13a9 9 0 0 1 18 0z"/></svg>
+        Lat: ${escapeHtml(getLatLng(report.location).lat)}, Lng: ${escapeHtml(getLatLng(report.location).lng)}`;
+      card.appendChild(locInfo);
+
+      // Submitted timestamp line
+      const timeEl = document.createElement('div');
+      timeEl.style.fontSize = '0.85rem';
+      timeEl.style.color = '#7b2ff7';
+      timeEl.textContent = `Submitted: ${when}`;
+      card.appendChild(timeEl);
+
+      // Status label on right side in card header style
+      const statusLabel = document.createElement('div');
+      statusLabel.className = 'status-label';
+      statusLabel.textContent = report.status.toUpperCase();
+      statusLabel.style.float = 'right';
+      statusLabel.style.marginTop = '-2.6rem';
+      statusLabel.style.marginRight = '12px';
+      statusLabel.style.fontSize = '0.8rem';
+      statusLabel.style.color = '#c38f00';
+      card.appendChild(statusLabel);
+
+      pendingReportsList.appendChild(card);
+    });
+  }
+
+  // --- Render Manage Reports with full editing of status (all statuses)
+  function renderManageReports() {
+    reports = JSON.parse(localStorage.getItem('civicconnect-reports') || '[]');
+    const filterVal = filterCategorySelect.value;
+    let filtered = (filterVal === 'all') ? reports : reports.filter(r => r.issueType === filterVal);
+
+    if(filtered.length === 0){
+      manageReportsList.textContent = 'No reports available.';
+      return;
+    }
+    manageReportsList.innerHTML = '';
+    filtered.forEach(report => {
+      const date = new Date(report.timestamp);
+      const when = date.toLocaleString();
+      const emojiLabel = issueEmojis[report.issueType] || '';
+
+      const card = document.createElement('div');
+      card.className = 'report-card';
+
+      // Title line with emoji and issue type
+      const titleLine = document.createElement('div');
+      titleLine.style.display = 'flex';
+      titleLine.style.justifyContent = 'space-between';
+      titleLine.style.alignItems = 'center';
+
+      const title = document.createElement('strong');
+      title.textContent = `${emojiLabel} ${capitalize(report.issueType)}`;
+
+      titleLine.appendChild(title);
+      card.appendChild(titleLine);
+
+      // Location info
+      const locInfo = document.createElement('div');
+      locInfo.className = 'report-info';
+      locInfo.innerHTML = `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#7b2ff7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px;">
+        <path d="M21 10c0 6-9 13-9 13s-9-7-9-13a9 9 0 0 1 18 0z"/></svg>
+        Lat: ${escapeHtml(getLatLng(report.location).lat)}, Lng: ${escapeHtml(getLatLng(report.location).lng)}`;
+      card.appendChild(locInfo);
+
+      // Reporter info
+      const reporterInfo = document.createElement('div');
+      reporterInfo.className = 'report-info';
+      reporterInfo.innerHTML = `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" 
+        stroke="#7b2ff7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px;">
+        <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5z"/><path d="M16 14a7 7 0 0 0-8 0"/></svg> Reported by: ${escapeHtml(report.reporterName)}`;
+      card.appendChild(reporterInfo);
+
+      // Description
+      const desc = document.createElement('p');
+      desc.textContent = report.description;
+      desc.style.margin = '1rem 0';
+      card.appendChild(desc);
+
+      // Status Update dropdown
+      const statusWrapper = document.createElement('div');
+      statusWrapper.style.marginBottom = '0.6rem';
+      statusWrapper.style.fontSize = '0.95rem';
+
+      const statusLabelText = document.createElement('label');
+      statusLabelText.setAttribute('for', `status-select-${report.id}`);
+      statusLabelText.textContent = 'Status: ';
+      statusLabelText.style.fontWeight = '600';
+
+      const statusSelect = document.createElement('select');
+      statusSelect.id = `status-select-${report.id}`;
+      statusSelect.className = 'report-status-select';
+
+      statuses.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.toLowerCase();
+        opt.textContent = s;
+        if(s === report.status) {
+          opt.selected = true;
+        }
+        statusSelect.appendChild(opt);
+      });
+
+      statusSelect.addEventListener('change', () => {
+        const newStatus = statusSelect.options[statusSelect.selectedIndex].text;
+        // Update report status in reports array and localStorage
+        for(let r of reports) {
+          if(r.id === report.id) {
+            r.status = newStatus;
+            break;
+          }
+        }
+        localStorage.setItem('civicconnect-reports', JSON.stringify(reports));
+        alert('Report status updated.');
+        updateAdminDisplay();
+        updateProfileDisplay();
+      });
+
+      statusWrapper.appendChild(statusLabelText);
+      statusWrapper.appendChild(statusSelect);
+      card.appendChild(statusWrapper);
+
+      // Submitted time
+      const timeEl = document.createElement('div');
+      timeEl.style.fontSize = '0.85rem';
+      timeEl.style.color = '#7b2ff7';
+      timeEl.textContent = `Submitted: ${when}`;
+      card.appendChild(timeEl);
+
+      manageReportsList.appendChild(card);
+    });
+  }
+
+  // Initialize the app on load
+  initialize();
+
+</script>
+
+</body>
+</html>
